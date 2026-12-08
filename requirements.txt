@@ -1,0 +1,11 @@
+PyQt6>=6.6
+numpy>=1.26
+sounddevice>=0.5
+comtypes>=1.4
+
+# Desarrollo
+pytest>=8.0
+pyinstaller>=6.5
+
+# Externo (no pip): ffmpeg >= 6 en el PATH o en bin\ffmpeg.exe
+#   winget install Gyan.FFmpeg

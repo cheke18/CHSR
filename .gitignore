@@ -1,0 +1,58 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+.eggs/
+wheels/
+pip-wheel-metadata/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+.env
+
+# PyInstaller (el archivo CHSR-AudioControl.spec SÍ se versiona)
+build/
+dist/
+*.manifest
+warn-*.txt
+xref-*.html
+
+# Paquetes y binarios
+*.exe
+*.zip
+*.msi
+bin/
+
+# Software de terceros que no se redistribuye
+VBCABLE*/
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+*.stackdump
+
+# Editores
+.vscode/
+.idea/
+*.swp
+*~
+
+# Registros y temporales
+*.log
+*.tmp
+*.bak

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "name": "Modo Noche sin Sub",
+  "device": null,
+  "mixer": {
+    "master_db": -6.0,
+    "channels": {
+      "FL":  {"gain_db": 0.0, "mute": false, "solo": false},
+      "FR":  {"gain_db": 0.0, "mute": false, "solo": false},
+      "FC":  {"gain_db": 4.0, "mute": false, "solo": false},
+      "LFE": {"gain_db": 0.0, "mute": true,  "solo": false},
+      "BL":  {"gain_db": -3.0, "mute": false, "solo": false},
+      "BR":  {"gain_db": -3.0, "mute": false, "solo": false}
+    }
+  }
+}

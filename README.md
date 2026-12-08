@@ -1,3 +1,216 @@
-# CHSR
-Controlador virtual de audio ( 2, 5.1) de windows
-*Audio en 7.1 u 8.1 no probados*
+# CHSR - Audio Control v1.0.0
+
+**[Español](#español)** · **[English](#english)**
+
+[![Descargar / Download](https://img.shields.io/badge/Descargar%20%2F%20Download-CHSR--AudioControl__v1.0.0__Win64.zip-FA5C5C?style=for-the-badge&logo=itchdotio&logoColor=white)](https://cheke18.itch.io/chsr)
+
+Blog: [18gametools.blogspot.com](https://18gametools.blogspot.com/) · CHSR: [cheke18.itch.io/chsr](https://cheke18.itch.io/chsr) · Herramientas / Tools: [cheke18.itch.io](https://cheke18.itch.io)
+
+---
+
+## Español
+
+Controlador virtual de audio **2.0 y 5.1** para Windows: volumen, mute y solo por bocina, matriz de
+enrutamiento 6×6, perfiles, medidores en vivo, overlay para pantalla completa y atajos globales.
+No necesita Equalizer APO. Interfaz en español e inglés (botón **ES / EN**).
+
+### Descarga
+
+Descarga **`CHSR-AudioControl_v1.0.0_Win64.zip`** desde [itch.io](https://cheke18.itch.io/chsr).
+
+### Requisitos
+
+- Windows 10 u 11 de 64 bits.
+- [VB-Cable](https://vb-audio.com/Cable/) (dispositivo de audio virtual, de VB-Audio; no se incluye).
+- [FFmpeg](https://ffmpeg.org/) para la salida Dolby Digital (`winget install Gyan.FFmpeg`; no se incluye).
+- Una salida: HDMI o digital que acepte Dolby Digital, o la tarjeta de sonido analógica.
+
+### Instalación automática
+
+1. Descomprime el ZIP.
+2. Ejecuta `install.bat`. Instala FFmpeg con winget, copia el programa a
+   `%LOCALAPPDATA%\Programs\CHSR-AudioControl`, crea accesos directos en el escritorio y el menú
+   Inicio, y te guía con VB-Cable.
+
+El ejecutable no está firmado: Windows SmartScreen puede avisar («Más información» → «Ejecutar de todas formas»).
+
+### Configuración de Windows
+
+1. **Reproducción:** `CABLE Input` como dispositivo predeterminado, en **5.1 envolvente** o **Estéreo**, 48 000 Hz.
+2. **Grabación:** `CABLE Output` → Propiedades → 48 000 Hz, sin silenciar.
+3. **TV por HDMI:** salida de audio digital de la TV en **Paso / Passthrough / Bitstream** (no en «PCM» ni en una
+   conversión a Dolby de la propia TV). En el dispositivo HDMI de Windows, permite el control exclusivo.
+
+### Salidas y formatos
+
+| Salida | Ruta | Estado |
+|---|---|---|
+| Digital HDMI / óptica (AC3 5.1, 640 kbps) | PC → TV (HDMI) → óptico → decodificador 5.1 | Probada |
+| Analógica directa (3.5 mm), 5.1 o 2.0 | PC → altavoces | Implementada; **aún sin verificar con hardware real** |
+
+- El dispositivo se detecta solo; puedes elegir otro en **Dispositivo**.
+- En 2.0 hacia altavoces estéreo, el centro y los traseros se mezclan en las frontales.
+- La salida digital añade unos 80–110 ms de latencia por la codificación AC3.
+
+**Roadmap:** 7.1 y 8.1 **aún no están probados ni soportados**. AC3 no admite más de 5.1, así que requerirían
+otra vía de salida.
+
+### Atajos de teclado
+
+Funcionan en cualquier programa. Cada pulsación cambia 1 dB y el overlay muestra la bocina ajustada.
+
+| Bocina | Subir | Bajar | Silenciar | Alternativo (subir / bajar) |
+|---|---|---|---|---|
+| L (frontal izq.) | `Ctrl+Alt+1` | `Ctrl+Alt+Shift+1` | `Ctrl+Alt+F1` | `Ctrl+Alt+Num 1` / — |
+| R (frontal der.) | `Ctrl+Alt+2` | `Ctrl+Alt+Shift+2` | `Ctrl+Alt+F2` | `Ctrl+Alt+Num 2` / — |
+| C (centro) | `Ctrl+Alt+3` | `Ctrl+Alt+Shift+3` | `Ctrl+Alt+F3` | `Ctrl+Alt+RePág` / `Ctrl+Alt+AvPág` |
+| SUB (subwoofer) | `Ctrl+Alt+4` | `Ctrl+Alt+Shift+4` | `Ctrl+Alt+F4` | `Ctrl+Alt+→` / `Ctrl+Alt+←` |
+| RL (trasero izq.) | `Ctrl+Alt+5` | `Ctrl+Alt+Shift+5` | `Ctrl+Alt+F5` | `Ctrl+Alt+Num 5` / — |
+| RR (trasero der.) | `Ctrl+Alt+6` | `Ctrl+Alt+Shift+6` | `Ctrl+Alt+F6` | `Ctrl+Alt+Num 6` / — |
+| MASTER | `Ctrl+Alt+0` | `Ctrl+Alt+Shift+0` | `Ctrl+Alt+F7` | `Ctrl+Alt+↑` / `Ctrl+Alt+↓` |
+
+| Overlay y ayuda | Atajo |
+|---|---|
+| Fijar / ocultar el overlay | `Ctrl+Alt+O` |
+| Editar el overlay (mover, escalar, controlar con el ratón) | `Ctrl+Alt+E` |
+| Ayuda de atajos (con la ventana activa) | `F1` |
+
+Todos se pueden cambiar en la pestaña **Atajos**. En algunos teclados `AltGr` (= `Ctrl+Alt`) más un número
+escribe un símbolo: esas combinaciones no se registran y puedes usar la alternativa.
+El overlay no aparece sobre juegos en pantalla completa *exclusiva*.
+
+### Bandeja del sistema
+
+Al cerrar la ventana el audio sigue activo. El menú del icono permite cambiar perfil, salida e idioma, y activar
+**Iniciar con Windows**.
+
+### Desde el código fuente
+
+Requiere Python 3.11 o superior (probado con 3.12).
+
+```powershell
+git clone https://github.com/cheke18/CHSR.git
+```
+
+```powershell
+cd CHSR; python -m venv .venv; .\.venv\Scripts\pip install -r requirements.txt
+```
+
+```powershell
+.\.venv\Scripts\python main.py
+```
+
+También puedes ejecutar `install.bat` dentro del repositorio. Pruebas: `.\.venv\Scripts\python -m pytest`.
+Ejecutable: `.\build.ps1` genera `dist\CHSR-AudioControl.exe`.
+
+### Arquitectura
+
+```
+Windows → CABLE Input ─► CABLE Output ─► captura (sounddevice / WASAPI)
+                                              │
+                              DSP: matriz 6×6 + ganancias (numpy)
+                                              │
+              ┌───────────────────────────────┴──────────────────────────┐
+     DirectAnalogOutput                                           HdmiAc3Output
+     PCM 5.1 o 2.0                        corrección de deriva → ffmpeg (AC3) → IEC 61937 → WASAPI exclusivo
+```
+
+Orden de canales: `FL, FR, FC, LFE, BL, BR`. El motor DSP no sabe qué salida está activa.
+Los perfiles propios se guardan en `%APPDATA%\CHSR\presets`.
+
+---
+
+## English
+
+Virtual **2.0 and 5.1** audio controller for Windows: per-speaker volume, mute and solo, 6×6 routing matrix,
+profiles, live meters, a fullscreen overlay and global hotkeys. Equalizer APO is not required.
+Spanish and English interface (**ES / EN** button).
+
+### Download
+
+Get **`CHSR-AudioControl_v1.0.0_Win64.zip`** from [itch.io](https://cheke18.itch.io/chsr).
+
+### Requirements
+
+- 64-bit Windows 10 or 11.
+- [VB-Cable](https://vb-audio.com/Cable/) (virtual audio device by VB-Audio; not included).
+- [FFmpeg](https://ffmpeg.org/) for Dolby Digital output (`winget install Gyan.FFmpeg`; not included).
+- An output: HDMI or digital that accepts Dolby Digital, or your analog sound card.
+
+### Automatic setup
+
+1. Unzip the download.
+2. Run `install.bat`. It installs FFmpeg with winget, copies the app to
+   `%LOCALAPPDATA%\Programs\CHSR-AudioControl`, creates Desktop and Start Menu shortcuts and guides you through VB-Cable.
+
+The executable is not code-signed, so Windows SmartScreen may warn you (“More info” → “Run anyway”).
+
+### Windows configuration
+
+1. **Playback:** set `CABLE Input` as the default device, **5.1 surround** or **Stereo**, 48,000 Hz.
+2. **Recording:** `CABLE Output` → Properties → 48,000 Hz, not muted.
+3. **TV over HDMI:** set the TV digital audio output to **Passthrough / Bitstream** (not “PCM” and not the TV's own
+   Dolby conversion). Allow exclusive control on the Windows HDMI device.
+
+### Outputs and formats
+
+| Output | Path | Status |
+|---|---|---|
+| Digital HDMI / optical (AC3 5.1, 640 kbps) | PC → TV (HDMI) → optical → 5.1 decoder | Tested |
+| Direct analog (3.5 mm), 5.1 or 2.0 | PC → speakers | Implemented; **not yet verified on real hardware** |
+
+- The device is detected automatically; pick another one under **Device** if needed.
+- On stereo speakers, center and rear channels are folded into the front pair.
+- Digital output adds about 80–110 ms of latency because of AC3 encoding.
+
+**Roadmap:** 7.1 and 8.1 are **not tested or supported yet**. AC3 cannot carry more than 5.1, so they would need
+a different output path.
+
+### Keyboard shortcuts
+
+They work in any program. Each press changes 1 dB and the overlay shows the adjusted speaker.
+
+| Speaker | Volume up | Volume down | Mute | Alternate (up / down) |
+|---|---|---|---|---|
+| L (front left) | `Ctrl+Alt+1` | `Ctrl+Alt+Shift+1` | `Ctrl+Alt+F1` | `Ctrl+Alt+Num 1` / — |
+| R (front right) | `Ctrl+Alt+2` | `Ctrl+Alt+Shift+2` | `Ctrl+Alt+F2` | `Ctrl+Alt+Num 2` / — |
+| C (center) | `Ctrl+Alt+3` | `Ctrl+Alt+Shift+3` | `Ctrl+Alt+F3` | `Ctrl+Alt+PgUp` / `Ctrl+Alt+PgDn` |
+| SUB (subwoofer) | `Ctrl+Alt+4` | `Ctrl+Alt+Shift+4` | `Ctrl+Alt+F4` | `Ctrl+Alt+→` / `Ctrl+Alt+←` |
+| RL (rear left) | `Ctrl+Alt+5` | `Ctrl+Alt+Shift+5` | `Ctrl+Alt+F5` | `Ctrl+Alt+Num 5` / — |
+| RR (rear right) | `Ctrl+Alt+6` | `Ctrl+Alt+Shift+6` | `Ctrl+Alt+F6` | `Ctrl+Alt+Num 6` / — |
+| MASTER | `Ctrl+Alt+0` | `Ctrl+Alt+Shift+0` | `Ctrl+Alt+F7` | `Ctrl+Alt+↑` / `Ctrl+Alt+↓` |
+
+| Overlay and help | Shortcut |
+|---|---|
+| Pin / hide the overlay | `Ctrl+Alt+O` |
+| Edit the overlay (move, resize, mouse control) | `Ctrl+Alt+E` |
+| Shortcut help (with the window focused) | `F1` |
+
+All of them can be remapped in the **Shortcuts** tab. On some keyboard layouts `AltGr` (= `Ctrl+Alt`) plus a
+number types a symbol: those combinations are not registered, use the alternate instead.
+The overlay does not appear over games running in *exclusive* fullscreen.
+
+### System tray
+
+Closing the window keeps audio running. The tray menu switches profile, output and language, and enables
+**Start with Windows**.
+
+### Running from source
+
+Requires Python 3.11 or newer (tested with 3.12). Clone the repository, create a virtual environment, install
+`requirements.txt` and run `python main.py` (see the commands in the Spanish section), or run `install.bat`
+from the repository folder. `build.ps1` builds `dist\CHSR-AudioControl.exe`; tests run with `python -m pytest`.
+
+---
+
+## Licencia y autoría · License and authorship
+
+**CHSR - Audio Control** — © 2026 **Ezequiel Guzman (cheke18)**.
+
+El código de este repositorio se publica bajo la licencia [Apache 2.0](LICENSE).
+The source code in this repository is released under the [Apache License 2.0](LICENSE).
+
+**Componentes de terceros / Third-party components:** la interfaz usa [PyQt6](https://riverbankcomputing.com/software/pyqt/),
+con licencia GPL v3, que se incluye dentro del ejecutable; por ello el binario distribuido queda sujeto además a las
+condiciones de la GPL v3. *The interface uses PyQt6 (GPL v3), which is bundled in the executable, so the distributed
+binary is also subject to the terms of the GPL v3.* FFmpeg y VB-Cable no se incluyen / are not included.

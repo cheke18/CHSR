@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chsr"
+version = "1.0.0"
+description = "CHSR - Audio Control: controlador virtual de audio 2.0 y 5.1 para Windows"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Ezequiel Guzman (cheke18)" }]
+requires-python = ">=3.11"
+dependencies = [
+    "PyQt6>=6.6",
+    "numpy>=1.26",
+    "sounddevice>=0.5",
+    "comtypes>=1.4; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "pyinstaller>=6.5"]
+
+[project.scripts]
+chsr = "main:main"
+
+[tool.setuptools]
+py-modules = ["main"]
+
+[tool.setuptools.packages.find]
+include = ["chsr*"]
+
+[tool.setuptools.package-data]
+"chsr.presets" = ["defaults/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

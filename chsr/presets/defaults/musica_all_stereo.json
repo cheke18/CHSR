@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "name": "Música All-Channel Stereo",
+  "device": null,
+  "mixer": {
+    "master_db": -3.0,
+    "channels": {
+      "FL":  {"gain_db": 0.0, "mute": false, "solo": false},
+      "FR":  {"gain_db": 0.0, "mute": false, "solo": false},
+      "FC":  {"gain_db": -3.0, "mute": false, "solo": false},
+      "LFE": {"gain_db": 0.0, "mute": false, "solo": false},
+      "BL":  {"gain_db": -2.0, "mute": false, "solo": false},
+      "BR":  {"gain_db": -2.0, "mute": false, "solo": false}
+    }
+  },
+  "matrix": {
+    "FL":  {"FL": 1.0},
+    "FR":  {"FR": 1.0},
+    "FC":  {"FL": 0.5, "FR": 0.5},
+    "LFE": {"FL": 0.5, "FR": 0.5},
+    "BL":  {"FL": 1.0},
+    "BR":  {"FR": 1.0}
+  }
+}
