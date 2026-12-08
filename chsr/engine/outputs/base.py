@@ -7,6 +7,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from chsr.recording import GapTracker, RollingAudio
+
 
 class OutputError(RuntimeError):
     """Error de salida con mensaje claro para el usuario."""
@@ -31,6 +33,11 @@ class AudioOutputBackend(ABC):
 
     def __init__(self) -> None:
         self.stats = OutputStats()
+        self.gaps = GapTracker()                    # intervalos entre peticiones del dispositivo
+        self.history: RollingAudio | None = None    # lo enviado (solo para diagnóstico)
+
+    def new_history(self) -> RollingAudio | None:
+        return None
 
     @abstractmethod
     def start(self) -> None: ...

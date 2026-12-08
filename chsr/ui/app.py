@@ -7,6 +7,7 @@ import sys
 from PyQt6.QtNetwork import QLocalServer, QLocalSocket
 from PyQt6.QtWidgets import QApplication
 
+from chsr import __version__, diagnostics
 from chsr.ui.controller import MODE_NAMES, EngineController
 from chsr.ui.hotkeys import GlobalHotkeys
 from chsr.ui.main_window import MainWindow
@@ -39,6 +40,9 @@ def run_gui(controller: EngineController | None = None, start_hidden: bool = Fal
 
     app.setQuitOnLastWindowClosed(False)  # la bandeja mantiene viva la app
     apply_theme(app)
+    diagnostics.start()
+    diagnostics.log("programa_abierto", version=__version__)
+    app.aboutToQuit.connect(diagnostics.stop)
 
     window = MainWindow(controller or EngineController())
     if mode in MODE_NAMES:

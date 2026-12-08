@@ -1,8 +1,8 @@
-# CHSR - Audio Control v1.0.0
+# CHSR - Audio Control v1.1.0
 
 **[Español](#español)** · **[English](#english)**
 
-[![Descargar / Download](https://img.shields.io/badge/Descargar%20%2F%20Download-CHSR--AudioControl__v1.0.0__Win64.zip-FA5C5C?style=for-the-badge&logo=itchdotio&logoColor=white)](https://cheke18.itch.io/chsr)
+[![Descargar / Download](https://img.shields.io/badge/Descargar%20%2F%20Download-CHSR--AudioControl__v1.1.0__Win64.zip-FA5C5C?style=for-the-badge&logo=itchdotio&logoColor=white)](https://cheke18.itch.io/chsr)
 
 Blog: [18gametools.blogspot.com](https://18gametools.blogspot.com/) · CHSR: [cheke18.itch.io/chsr](https://cheke18.itch.io/chsr) · Herramientas / Tools: [cheke18.itch.io](https://cheke18.itch.io)
 
@@ -16,7 +16,7 @@ No necesita Equalizer APO. Interfaz en español e inglés (botón **ES / EN**).
 
 ### Descarga
 
-Descarga **`CHSR-AudioControl_v1.0.0_Win64.zip`** desde [itch.io](https://cheke18.itch.io/chsr).
+Descarga **`CHSR-AudioControl_v1.1.0_Win64.zip`** desde [itch.io](https://cheke18.itch.io/chsr).
 
 ### Requisitos
 
@@ -73,6 +73,7 @@ Funcionan en cualquier programa. Cada pulsación cambia 1 dB y el overlay muestr
 |---|---|
 | Fijar / ocultar el overlay | `Ctrl+Alt+O` |
 | Editar el overlay (mover, escalar, controlar con el ratón) | `Ctrl+Alt+E` |
+| Anotar un chasquido (guarda los últimos 15 s de audio para analizarlo) | `Ctrl+Alt+M` |
 | Ayuda de atajos (con la ventana activa) | `F1` |
 
 Todos se pueden cambiar en la pestaña **Atajos**. En algunos teclados `AltGr` (= `Ctrl+Alt`) más un número
@@ -83,6 +84,20 @@ El overlay no aparece sobre juegos en pantalla completa *exclusiva*.
 
 Al cerrar la ventana el audio sigue activo. El menú del icono permite cambiar perfil, salida e idioma, y activar
 **Iniciar con Windows**.
+
+### Diagnóstico de chasquidos y cortes
+
+CHSR anota los descartes, cortes y retrasos en `%APPDATA%\CHSR\logs\diagnostico.log`
+(menú de la bandeja → **Abrir registro de diagnóstico**). Si oyes un chasquido, pulsa `Ctrl+Alt+M`
+en los 10 segundos siguientes: además de anotarlo, guarda los últimos 15 segundos de audio en la
+carpeta `grabaciones`. Esas grabaciones contienen lo que estuviera sonando en el PC, **solo se crean
+al pulsar el atajo**, no se envían a ningún sitio y se conservan las 10 últimas.
+
+### Novedades de la 1.1.0
+
+- Menos chasquidos en la salida HDMI: prioridad de audio de Windows y turnos de 10 ms.
+- Registro de diagnóstico y atajo `Ctrl+Alt+M` para anotar chasquidos.
+- Icono nuevo.
 
 ### Desde el código fuente
 
@@ -128,7 +143,7 @@ Spanish and English interface (**ES / EN** button).
 
 ### Download
 
-Get **`CHSR-AudioControl_v1.0.0_Win64.zip`** from [itch.io](https://cheke18.itch.io/chsr).
+Get **`CHSR-AudioControl_v1.1.0_Win64.zip`** from [itch.io](https://cheke18.itch.io/chsr).
 
 ### Requirements
 
@@ -184,6 +199,7 @@ They work in any program. Each press changes 1 dB and the overlay shows the adju
 |---|---|
 | Pin / hide the overlay | `Ctrl+Alt+O` |
 | Edit the overlay (move, resize, mouse control) | `Ctrl+Alt+E` |
+| Note a crackle (saves the last 15 s of audio for analysis) | `Ctrl+Alt+M` |
 | Shortcut help (with the window focused) | `F1` |
 
 All of them can be remapped in the **Shortcuts** tab. On some keyboard layouts `AltGr` (= `Ctrl+Alt`) plus a
@@ -194,6 +210,20 @@ The overlay does not appear over games running in *exclusive* fullscreen.
 
 Closing the window keeps audio running. The tray menu switches profile, output and language, and enables
 **Start with Windows**.
+
+### Diagnosing crackles and dropouts
+
+CHSR logs dropped audio, underruns and late deliveries to `%APPDATA%\CHSR\logs\diagnostico.log`
+(tray menu → **Open diagnostics log**). If you hear a crackle, press `Ctrl+Alt+M` within 10 seconds:
+besides noting it, the last 15 seconds of audio are saved in the `grabaciones` folder. Those
+recordings contain whatever the PC was playing, **are created only when you press the shortcut**,
+are never sent anywhere, and only the last 10 are kept.
+
+### What's new in 1.1.0
+
+- Fewer crackles on HDMI output: Windows audio priority and 10 ms periods.
+- Diagnostics log and `Ctrl+Alt+M` shortcut to note crackles.
+- New icon.
 
 ### Running from source
 

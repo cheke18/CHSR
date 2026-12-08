@@ -15,6 +15,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from chsr import diagnostics
 from chsr.i18n import tr
 from chsr.config import DEFAULT_BLOCKSIZE, DEFAULT_CAPTURE_DEVICE, NUM_CHANNELS, SAMPLE_RATE
 from chsr.engine.dsp_math import expand_to_surround
@@ -23,6 +24,7 @@ from chsr.engine.meters import LevelMeter
 from chsr.engine.outputs.base import AudioOutputBackend, OutputError
 from chsr.models.channel import MixerState
 from chsr.models.routing_matrix import RoutingMatrix
+from chsr.recording import GapTracker, RollingAudio
 
 
 @dataclass
@@ -104,6 +106,9 @@ class AudioEngine:
         self._out_lock = threading.Lock()
         self._stream = None
         self.source_channels = NUM_CHANNELS
+        self._last_input = 0.0
+        self.input_gaps = GapTracker()
+        self.input_history: RollingAudio | None = None
 
     @property
     def output(self) -> AudioOutputBackend:
@@ -123,6 +128,10 @@ class AudioEngine:
         dev = find_device(self.capture_device, "input", min_channels=2)
         self.source_channels = NUM_CHANNELS if dev.max_input_channels >= NUM_CHANNELS else 2
         self._output.start()
+        self._last_input = 0.0
+        if diagnostics.active():
+            self.input_history = RollingAudio(self.source_channels)
+            self._output.history = self._output.new_history()
         try:
             self._stream = sd.InputStream(
                 device=dev.index, samplerate=SAMPLE_RATE, channels=self.source_channels,
@@ -130,6 +139,10 @@ class AudioEngine:
                 callback=self._on_input,
             )
             self._stream.start()
+            diagnostics.log("inicio", salida=type(self._output).__name__,
+                            dispositivo=repr(getattr(self._output, "device_name", "")),
+                            captura=repr(dev.name), canales=self.source_channels,
+                            bloque=self.blocksize)
         except Exception as exc:
             self._stream = None
             self._output.stop()
@@ -140,6 +153,9 @@ class AudioEngine:
 
     def stop(self) -> None:
         if self._stream is not None:
+            stats = self._output.stats
+            diagnostics.log("fin", descartes=stats.dropped_frames, cortes=stats.underruns,
+                            ajuste_reloj=stats.drift_samples)
             try:
                 self._stream.stop()
                 self._stream.close()
@@ -155,17 +171,34 @@ class AudioEngine:
         running = self.is_running
         if running:
             new_output.start()  # lanza OutputError si falla; el anterior sigue sonando
+            if diagnostics.active():
+                new_output.history = new_output.new_history()
         with self._out_lock:
             self._output = new_output
         if running:
             old.stop()
 
     def _on_input(self, indata, frames, time_info, status) -> None:
+        now = time.perf_counter()
+        gap = now - self._last_input if self._last_input else 0.0
+        self._last_input = now
+        if gap:
+            self.input_gaps.add(now, gap, frames / SAMPLE_RATE)
+        if self.input_history is not None:
+            self.input_history.write(indata)
+        if gap > 2.5 * frames / SAMPLE_RATE:
+            diagnostics.log("captura_atrasada", ms=gap * 1000)
         if status.input_overflow:
             self.processor.stats.input_overflows += 1
+            diagnostics.log("captura_perdio_audio", total=self.processor.stats.input_overflows)
         if indata.shape[1] < NUM_CHANNELS:
             indata = expand_to_surround(indata)
+        clipped = self.processor.stats.clipped_samples
         out = self.processor.process(indata)
+        if self.processor.stats.last_process_ms > 8.0:
+            diagnostics.log("dsp_lento", ms=self.processor.stats.last_process_ms)
+        if self.processor.stats.clipped_samples > clipped:
+            diagnostics.log("saturacion", muestras=self.processor.stats.clipped_samples - clipped)
         with self._out_lock:
             output = self._output
         output.write(out)

@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from PyQt6.QtCore import QSettings, Qt, QTimer
+from PyQt6.QtCore import QSettings, Qt, QTimer, QUrl
 from PyQt6.QtGui import (
     QAction,
     QActionGroup,
     QCloseEvent,
+    QDesktopServices,
     QKeySequence,
     QShortcut,
 )
@@ -22,7 +23,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from chsr import __version__, i18n
+from chsr import __version__, diagnostics, i18n, recording
 from chsr.config import APP_TITLE, CHANNEL_SHORT, Channel
 from chsr.i18n import (
     LANGUAGES,
@@ -347,7 +348,34 @@ class MainWindow(QMainWindow):
         self.tray_overlay.setChecked(pinned)
         self.settings.setValue("overlay", pinned)
 
+    def mark_crackle(self) -> None:
+        """Anota en el registro que el usuario acaba de oír un chasquido y guarda
+        los últimos segundos de audio."""
+        data: dict = {"audio_activo": self.ctrl.is_running}
+        if self.ctrl.is_running:
+            stats = self.ctrl.output.stats
+            data.update(descartes=stats.dropped_frames, cortes=stats.underruns,
+                        ajuste_reloj=stats.drift_samples,
+                        dsp_max_ms=self.ctrl.processor.stats.max_process_ms)
+            engine = self.ctrl.engine
+            data["peor_hdmi_ms"], data["tardios_hdmi"] = engine.output.gaps.report()
+            data["peor_captura_ms"], data["tardios_captura"] = engine.input_gaps.report()
+        diagnostics.log("CHASQUIDO_OIDO", **data)
+        if self.ctrl.is_running and diagnostics.active():
+            recording.save_async(diagnostics.path().parent / recording.FOLDER,
+                                 self.ctrl.engine.input_history, self.ctrl.output.history)
+        self.overlay.flash(tr("Chasquido anotado"))
+
+    def open_diagnostics(self) -> None:
+        diagnostics.flush()
+        log = diagnostics.path()
+        log.parent.mkdir(parents=True, exist_ok=True)
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(log if log.exists() else log.parent)))
+
     def on_hotkey(self, action: str) -> None:
+        if action == "mark":
+            self.mark_crackle()
+            return
         if action == "overlay":
             self.set_overlay_pinned(not self.overlay.pinned)
             return
@@ -411,7 +439,8 @@ class MainWindow(QMainWindow):
             combo = next((c for c in self.hotkey_panel.bindings[action] if c), None)
             return combo_label(combo) if combo else ""
 
-        for act, text, action in ((self.tray_overlay, tr("Fijar overlay"), "overlay"),
+        for act, text, action in ((self.tray_mark, tr("Anotar chasquido"), "mark"),
+                                  (self.tray_overlay, tr("Fijar overlay"), "overlay"),
                                   (self.tray_edit, tr("Editar overlay"), "edit")):
             act.setText(f"{text} ({first(action)})" if first(action) else text)
 
@@ -482,6 +511,10 @@ class MainWindow(QMainWindow):
         self.tray_autostart.setChecked(autostart.is_enabled())
         self.tray_autostart.triggered.connect(self.set_autostart)
         menu.aboutToShow.connect(lambda: self.tray_autostart.setChecked(autostart.is_enabled()))
+        self.tray_mark = menu.addAction("")
+        self.tray_mark.triggered.connect(self.mark_crackle)
+        self.tray_log = menu.addAction("")
+        self.tray_log.triggered.connect(self.open_diagnostics)
         self.tray_help = menu.addAction("")
         self.tray_help.triggered.connect(self.show_help)
         menu.addSeparator()
@@ -497,6 +530,7 @@ class MainWindow(QMainWindow):
         self.tray_mode_menu.setTitle(tr("Salida"))
         self.tray_language_menu.setTitle(tr("Idioma / Language"))
         self.tray_help.setText(tr("Ayuda / Atajos de teclado"))
+        self.tray_log.setText(tr("Abrir registro de diagnóstico"))
         self.tray_autostart.setText(tr("Iniciar con Windows"))
         self.tray_quit.setText(tr("Salir"))
         for act in self.tray_mode_group.actions():

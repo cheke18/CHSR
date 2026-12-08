@@ -31,11 +31,13 @@ from pathlib import Path
 
 import numpy as np
 
+from chsr import diagnostics
 from chsr.i18n import error_text, tr
 from chsr.config import AC3_BITRATE, DEFAULT_HDMI_DEVICE, NUM_CHANNELS, SAMPLE_RATE
 from chsr.engine.drift import DriftCorrector, stretch_block
 from chsr.engine.outputs.base import AudioOutputBackend, OutputError, OutputStats
 from chsr.engine.ring_buffer import FrameRingBuffer
+from chsr.recording import RollingAudio
 
 AC3_FRAME_SAMPLES = 1536
 AC3_FRAME_MS = AC3_FRAME_SAMPLES * 1000 / SAMPLE_RATE  # 32 ms
@@ -50,6 +52,8 @@ MAX_BACKLOG_FRAMES = CUSHION_FRAMES + AC3_FRAME_SAMPLES  # 60 ms
 WARMUP_S = 0.5
 # ffmpeg lee la entrada en paquetes de este tamaño (512 muestras × 6 canales × 4 bytes).
 INPUT_PACKET_BYTES = 12288
+# Cada cuánto se anota un resumen en el registro de diagnóstico.
+SUMMARY_S = 60.0
 
 
 def find_ffmpeg(explicit: str | Path | None = None) -> str:
@@ -226,6 +230,9 @@ class HdmiAc3Output(AudioOutputBackend):
         return (AC3_FRAME_MS + 256 / SAMPLE_RATE * 1000
                 + self.ring.available / SAMPLE_RATE * 1000 + sink_s * 1000)
 
+    def new_history(self) -> RollingAudio:
+        return RollingAudio(2, np.int16)  # ráfagas IEC 61937 tal como salen
+
     @property
     def ffmpeg_errors(self) -> str:
         return "\n".join(self._stderr_tail)
@@ -314,15 +321,48 @@ class HdmiAc3Output(AudioOutputBackend):
             self._fed_frames += block.shape[0]
         except queue.Full:
             self._count_drop(block.shape[0])
+            diagnostics.log("descarte_entrada", muestras=block.shape[0], **self._snapshot())
+
+    def _snapshot(self) -> dict:
+        """Estado de la cadena en el momento de un evento."""
+        return {
+            "cola_ms": self.ring.available / SAMPLE_RATE * 1000,
+            "en_ffmpeg": self._fed_frames - self._out_frames,
+            "en_espera": self._in_q.qsize(),
+            "correccion": self.drift.rate,
+        }
+
+    def _log_pull(self, frames: int) -> None:
+        """Anota si el HDMI pidió tarde (el dispositivo se quedó sin datos nuevos),
+        si faltó audio, y un resumen periódico."""
+        now = time.perf_counter()
+        last = self._last_pull[0]
+        if time.monotonic() < self._warmup_until or not last:
+            self._summary_at, self._logged_underruns = now + SUMMARY_S, self.stats.underruns
+            return
+        self.gaps.add(now, now - last, frames / SAMPLE_RATE)
+        if now - last > 2 * frames / SAMPLE_RATE + 0.002:
+            diagnostics.log("hdmi_atrasado", ms=(now - last) * 1000, periodo_ms=frames / SAMPLE_RATE * 1000)
+        if self.stats.underruns > self._logged_underruns:
+            self._logged_underruns = self.stats.underruns
+            diagnostics.log("corte", total=self.stats.underruns, **self._snapshot())
+        if now >= self._summary_at:
+            self._summary_at = now + SUMMARY_S
+            worst, late = self.gaps.report()
+            diagnostics.log("resumen", peor_hdmi_ms=worst, tardios_15s=late, descartes=self.stats.dropped_frames, cortes=self.stats.underruns,
+                            ajuste_reloj=self.stats.drift_samples, **self._snapshot())
 
     def _pull(self, out: np.ndarray) -> int:
         """Llamado por el renderizador HDMI: entrega ráfagas o ceros (pausa)."""
         n = self.ring.read_into(out)
-        self._last_pull = (time.perf_counter(), len(out))
+        if self.history is not None:
+            self.history.write(out)
         if time.monotonic() < self._warmup_until:
             self._underrun_base = self.ring.underruns
         self.stats.underruns = self.ring.underruns - self._underrun_base
         self.stats.buffered_frames = self.ring.available
+        self._log_pull(len(out))
+        self._last_pull = (time.perf_counter(), len(out))
         err = getattr(self._sink, "runtime_error", None)
         if err and not self.stats.last_error:
             self._record_error(err)
@@ -381,9 +421,12 @@ class HdmiAc3Output(AudioOutputBackend):
             self._out_frames += AC3_FRAME_SAMPLES
             if self.ring.available > MAX_BACKLOG_FRAMES:
                 self._count_drop(AC3_FRAME_SAMPLES)
+                diagnostics.log("descarte_rafaga", muestras=AC3_FRAME_SAMPLES, **self._snapshot())
                 self.drift.level = None
             else:
                 if self.ring.available == 0:
+                    if self._out_frames > AC3_FRAME_SAMPLES and time.monotonic() >= self._warmup_until:
+                        diagnostics.log("cola_vacia", **self._snapshot())
                     self.ring.write(np.zeros((CUSHION_FRAMES, 2), dtype=np.int16))
                     self.drift.level = None
                 else:
@@ -396,6 +439,8 @@ class HdmiAc3Output(AudioOutputBackend):
         self._out_frames = 0           # muestras devueltas en ráfagas
         self._encoder_lag: int | None = None
         self._last_pull = (0.0, 0)     # (instante, muestras) de la última lectura del HDMI
+        self._summary_at = 0.0
+        self._logged_underruns = 0
 
     def _observe_level(self) -> None:
         """Nivel continuo de toda la cadena, medido justo antes de encolar una ráfaga.
@@ -423,3 +468,4 @@ class HdmiAc3Output(AudioOutputBackend):
     def _record_error(self, msg: str) -> None:
         self.stats.errors += 1
         self.stats.last_error = msg
+        diagnostics.log("error", mensaje=repr(str(msg)))

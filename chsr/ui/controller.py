@@ -12,6 +12,7 @@ import threading
 
 from PyQt6.QtCore import QObject, pyqtSignal
 
+from chsr import diagnostics
 from chsr.config import (
     DEFAULT_ANALOG_DEVICE,
     DEFAULT_BLOCKSIZE,
@@ -104,6 +105,8 @@ class EngineController(QObject):
         self._run_bg(job)
 
     def _emit(self, state: str, text: str) -> None:
+        if state == "error" and self.state != "error":
+            diagnostics.log("error", mensaje=repr(str(text)))
         self.state = state
         self.statusChanged.emit(state, text)
 

@@ -39,7 +39,7 @@ class HelpDialog(QDialog):
 
         general = QGridLayout()
         general.setHorizontalSpacing(24)
-        for row, action in enumerate(("overlay", "edit")):
+        for row, action in enumerate(("overlay", "edit", "mark")):
             general.addWidget(QLabel(action_label(action)), row, 0)
             self.cells[action] = QLabel(_keys(bindings, action))
             general.addWidget(self.cells[action], row, 1)

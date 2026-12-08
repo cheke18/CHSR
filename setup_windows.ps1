@@ -1,4 +1,4 @@
-﻿# CHSR - Audio Control v1.0.0: instalación automática / automatic setup
+﻿# CHSR - Audio Control v1.1.0: instalación automática / automatic setup
 # Uso / usage:  install.bat      (o / or:  setup_windows.ps1 [-DryRun])
 param([switch]$DryRun)
 

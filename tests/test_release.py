@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_version_is_consistent():
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     info = (ROOT / "version_info.txt").read_text(encoding="utf-8")
-    assert __version__ == project["version"] == "1.0.0"
+    assert __version__ == project["version"] == "1.1.0"
     assert f"'ProductVersion', '{__version__}'" in info and f"'FileVersion', '{__version__}.0'" in info
 
 
@@ -33,7 +33,7 @@ def test_window_title_shows_version(tmp_path):
     app = QApplication.instance() or QApplication([])  # noqa: F841
     settings = QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat)
     window = MainWindow(EngineController(), PresetManager(user_dir=tmp_path), settings)
-    assert window.windowTitle() == "CHSR - Audio Control v1.0.0"
+    assert window.windowTitle() == "CHSR - Audio Control v1.1.0"
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Solo Windows")

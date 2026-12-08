@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+import time
+
 import numpy as np
 
+from chsr import diagnostics
 from chsr.config import DEFAULT_ANALOG_DEVICE, DEFAULT_BLOCKSIZE, NUM_CHANNELS, SAMPLE_RATE
 from chsr.engine.dsp_math import downmix_stereo
 from chsr.engine.outputs.base import AudioOutputBackend, OutputError
 from chsr.engine.ring_buffer import FrameRingBuffer
 from chsr.i18n import error_text, tr
+from chsr.recording import RollingAudio
 
 
 class DirectAnalogOutput(AudioOutputBackend):
@@ -34,6 +38,10 @@ class DirectAnalogOutput(AudioOutputBackend):
         )
         self._stream = None
         self._device_latency_s = 0.0
+        self._last_output = 0.0
+
+    def new_history(self) -> RollingAudio:
+        return RollingAudio(self.channels)
 
     @property
     def is_running(self) -> bool:
@@ -60,6 +68,7 @@ class DirectAnalogOutput(AudioOutputBackend):
         self.device_name = dev.name
         self.channels = NUM_CHANNELS if dev.max_output_channels >= NUM_CHANNELS else 2
         self.ring.clear()
+        self._last_output = 0.0
         extra = sd.WasapiSettings(exclusive=self.exclusive, auto_convert=not self.exclusive)
         try:
             self._stream = sd.OutputStream(
@@ -93,6 +102,16 @@ class DirectAnalogOutput(AudioOutputBackend):
             block = np.empty((frames, NUM_CHANNELS), dtype=np.float32)
             self.ring.read_into(block)
             outdata[:] = downmix_stereo(block)
+        if self.ring.underruns > self.stats.underruns:
+            diagnostics.log("corte", total=self.ring.underruns)
+        if self.ring.overflow_frames > self.stats.dropped_frames:
+            diagnostics.log("descarte", muestras=self.ring.overflow_frames - self.stats.dropped_frames)
         self.stats.underruns = self.ring.underruns
         self.stats.dropped_frames = self.ring.overflow_frames
         self.stats.buffered_frames = self.ring.available
+        now = time.perf_counter()
+        if self._last_output:
+            self.gaps.add(now, now - self._last_output, frames / SAMPLE_RATE)
+        self._last_output = now
+        if self.history is not None and outdata.shape[1] == self.history.channels:
+            self.history.write(outdata)

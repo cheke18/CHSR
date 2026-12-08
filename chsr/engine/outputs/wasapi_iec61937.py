@@ -19,6 +19,7 @@ from typing import Callable
 
 import numpy as np
 
+from chsr import diagnostics
 from chsr.i18n import error_text, tr
 
 try:
@@ -29,6 +30,9 @@ except ImportError:  # el resto del proyecto funciona sin comtypes
 
 SAMPLE_RATE = 48_000
 FRAME_BYTES = 4  # IEC 61937 sobre 2 × 16 bit
+# Turno con el que el HDMI pide audio, en unidades de 100 ns. El mínimo del dispositivo (≈3 ms)
+# deja muy poco margen a un hilo de Python: un retraso corta el AC3 y el decodificador enmudece.
+TARGET_PERIOD = 100_000  # 10 ms
 
 WAVE_FORMAT_EXTENSIBLE = 0xFFFE
 KSAUDIO_SPEAKER_STEREO = 0x3
@@ -182,6 +186,26 @@ if comtypes is not None:
     CLSID_MMDeviceEnumerator = GUID("{BCDE0395-E52F-467C-8E3D-C4579291692E}")
 
 
+def _raise_priority() -> int | None:
+    """Registra el hilo actual como «Pro Audio» (MMCSS) para que Windows lo atienda antes.
+    Devuelve el identificador para revertirlo, o None si no se pudo."""
+    try:
+        avrt = ctypes.WinDLL("avrt")
+        register = avrt.AvSetMmThreadCharacteristicsW
+        register.argtypes = [wintypes.LPCWSTR, POINTER(wintypes.DWORD)]
+        register.restype = wintypes.HANDLE
+        return register("Pro Audio", ctypes.byref(wintypes.DWORD(0))) or None
+    except (OSError, AttributeError):
+        return None
+
+
+def _restore_priority(handle: int | None) -> None:
+    if handle:
+        revert = ctypes.WinDLL("avrt").AvRevertMmThreadCharacteristics
+        revert.argtypes = [wintypes.HANDLE]
+        revert(handle)
+
+
 def _require_comtypes() -> None:
     if comtypes is None:
         raise Iec61937Error(tr("Falta 'comtypes' (pip install comtypes)"))
@@ -290,6 +314,7 @@ class Iec61937Renderer:
         self.device_friendly_name = ""
         self.period_frames = 0
         self.latency_s = 0.0
+        self.high_priority = False
         self.runtime_error: str | None = None
 
     @property
@@ -317,10 +342,19 @@ class Iec61937Renderer:
             self._thread = None
 
     def _initialize(self, dev):
+        """Abre el cliente con el turno deseado; si el dispositivo no lo admite, con su mínimo."""
+        _, min_period = _activate_client(dev).GetDevicePeriod()
+        preferred = max(min_period, TARGET_PERIOD)
+        try:
+            return self._open(dev, preferred)
+        except comtypes.COMError:
+            if preferred == min_period:
+                raise
+            return self._open(dev, min_period)
+
+    def _open(self, dev, period: int):
         fmt = iec61937_ac3_format()
         client = _activate_client(dev)
-        _, min_period = client.GetDevicePeriod()
-        period = min_period
         try:
             client.Initialize(AUDCLNT_SHAREMODE_EXCLUSIVE, AUDCLNT_STREAMFLAGS_EVENTCALLBACK,
                               period, period, ctypes.addressof(fmt), None)
@@ -343,6 +377,8 @@ class Iec61937Renderer:
         kernel32 = ctypes.windll.kernel32
         comtypes.CoInitializeEx(comtypes.COINIT_MULTITHREADED)
         event = kernel32.CreateEventW(None, False, False, None)
+        priority = _raise_priority()
+        self.high_priority = priority is not None
         try:
             self._render(kernel32, event)
         except Exception as exc:  # noqa: BLE001 - nunca dejar morir el hilo sin informar
@@ -352,6 +388,7 @@ class Iec61937Renderer:
                 self.runtime_error = tr("Error inesperado en el HDMI: {error}", error=str(exc))
         finally:
             self._ready.set()
+            _restore_priority(priority)
             kernel32.CloseHandle(event)
             gc.collect()
             comtypes.CoUninitialize()
@@ -389,6 +426,8 @@ class Iec61937Renderer:
             render.ReleaseBuffer(frames, 0)
             client.Start()
             self._ready.set()
+            diagnostics.log("hdmi_abierto", periodo_ms=frames / SAMPLE_RATE * 1000,
+                            prioridad_audio=self.high_priority)
 
             while not self._stop.is_set():
                 if kernel32.WaitForSingleObject(event, 200) != 0:

@@ -78,6 +78,11 @@ def preset_from_label(label: str) -> str:
 
 
 EN: dict[str, str] = {
+    # diagnóstico
+    "Anotar un chasquido en el registro": "Note a crackle in the log",
+    "Anotar chasquido": "Note crackle",
+    "Chasquido anotado": "Crackle noted",
+    "Abrir registro de diagnóstico": "Open diagnostics log",
     # canales
     "Frontal Izq.": "Front Left",
     "Frontal Der.": "Front Right",

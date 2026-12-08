@@ -49,7 +49,7 @@ TARGETS: dict[str, Channel | None] = {
 KINDS = ("+", "-", "_mute")
 
 # acción: repetir al mantener pulsada
-ACTIONS: dict[str, bool] = {"overlay": False, "edit": False}
+ACTIONS: dict[str, bool] = {"overlay": False, "edit": False, "mark": False}
 ACTIONS.update({target + kind: kind != "_mute" for target in TARGETS for kind in KINDS})
 
 CTRL_ALT_SHIFT = CTRL_ALT | MOD_SHIFT
@@ -59,7 +59,8 @@ VK_F1, VK_NUMPAD0 = 0x70, 0x60
 def _default_table() -> "Bindings":
     """Ctrl+Alt+N sube, Ctrl+Alt+Shift+N baja y Ctrl+Alt+FN silencia (N = 1…6; 0 = master).
     El alternativo (teclado numérico o flechas) cubre teclados donde AltGr+N escribe un símbolo."""
-    table: Bindings = {"overlay": [(CTRL_ALT, ord("O")), None], "edit": [(CTRL_ALT, ord("E")), None]}
+    table: Bindings = {"overlay": [(CTRL_ALT, ord("O")), None], "edit": [(CTRL_ALT, ord("E")), None],
+                       "mark": [(CTRL_ALT, ord("M")), None]}
     alternates = {"master": (VK_UP, VK_DOWN), "center": (VK_PRIOR, VK_NEXT), "sub": (VK_RIGHT, VK_LEFT)}
     for number, target in enumerate(TARGETS):  # master = 0
         up_alt, down_alt = alternates.get(target, (VK_NUMPAD0 + number, None))
@@ -89,6 +90,8 @@ def action_label(action: str) -> str:
         return tr("Fijar / ocultar el overlay")
     if action == "edit":
         return tr("Editar el overlay (mover y escalar)")
+    if action == "mark":
+        return tr("Anotar un chasquido en el registro")
     if action.endswith("_mute"):
         return tr("Silenciar {name}", name=target_name(action[:-5]))
     if action.endswith("+"):
