@@ -7,12 +7,7 @@ from PyQt6.QtGui import (
     QAction,
     QActionGroup,
     QCloseEvent,
-    QColor,
-    QFont,
-    QIcon,
     QKeySequence,
-    QPainter,
-    QPixmap,
     QShortcut,
 )
 from PyQt6.QtWidgets import (
@@ -45,6 +40,7 @@ from chsr.presets import PresetManager
 from chsr.ui.controller import MODE_NAMES, EngineController
 from chsr.ui import autostart
 from chsr.ui.help_dialog import HelpDialog
+from chsr.ui.icon import make_icon
 from chsr.ui.hotkeys import (
     TARGETS,
     GlobalHotkeys,
@@ -54,7 +50,7 @@ from chsr.ui.hotkeys import (
     combo_label,
 )
 from chsr.ui.overlay import DEFAULT_ANCHOR, Overlay, active_channels
-from chsr.ui.theme import PALETTE, STATUS_COLORS
+from chsr.ui.theme import STATUS_COLORS
 from chsr.ui.widgets import HotkeyPanel, MixerPanel, RoutingGrid, TopBar
 from chsr.ui.widgets.channel_strip import UI_MAX_DB, UI_MIN_DB
 
@@ -62,22 +58,6 @@ METER_INTERVAL_MS = 33      # ~30 fps
 HEALTH_INTERVAL_MS = 500
 HOTKEY_STEP_DB = 1.0
 VIRTUAL_PLAYBACK_DEVICE = "CABLE Input"  # su formato en Windows define los canales de origen
-
-
-def make_icon(color: str = PALETTE["accent"]) -> QIcon:
-    """Icono generado en tiempo de ejecución (sin archivos externos)."""
-    pm = QPixmap(64, 64)
-    pm.fill(Qt.GlobalColor.transparent)
-    p = QPainter(pm)
-    p.setRenderHint(QPainter.RenderHint.Antialiasing)
-    p.setBrush(QColor(color))
-    p.setPen(Qt.PenStyle.NoPen)
-    p.drawRoundedRect(2, 2, 60, 60, 14, 14)
-    p.setPen(QColor("#ffffff"))
-    p.setFont(QFont("Segoe UI", 22, QFont.Weight.Bold))
-    p.drawText(pm.rect(), Qt.AlignmentFlag.AlignCenter, "5.1")
-    p.end()
-    return QIcon(pm)
 
 
 class MainWindow(QMainWindow):
@@ -300,7 +280,7 @@ class MainWindow(QMainWindow):
         self.tray_toggle.setText(tr("Detener audio") if running else tr("Iniciar audio"))
         self.tray.setIcon(make_icon(STATUS_COLORS["running"] if running
                                     else STATUS_COLORS["error"] if state == "error"
-                                    else PALETTE["accent"]))
+                                    else None))
         self.tray.setToolTip(f"{APP_TITLE} · {text}")
         if notify and state == "error" and not self.isVisible():
             self.tray.showMessage(APP_TITLE, text, QSystemTrayIcon.MessageIcon.Warning, 5000)
