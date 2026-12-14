@@ -10,7 +10,7 @@
   #define AppId "B7D4C2A1-6E5F-4C3B-9A1D-2F8E7C5B4A90"
 #endif
 #define AppTitle "CHSR - Audio Control"
-#define AppVersion "1.1.1"
+#define AppVersion "1.1.2"
 #define ExeName AppName + ".exe"
 ; Debe coincidir con chsr/ui/autostart.py: así la casilla «Iniciar con Windows»
 ; del programa y la del instalador hablan de la misma entrada del registro.

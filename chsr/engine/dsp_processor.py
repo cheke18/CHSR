@@ -18,6 +18,7 @@ import numpy as np
 from chsr import diagnostics
 from chsr.i18n import tr
 from chsr.config import DEFAULT_BLOCKSIZE, DEFAULT_CAPTURE_DEVICE, NUM_CHANNELS, SAMPLE_RATE
+from chsr.engine import priority
 from chsr.engine.dsp_math import expand_to_surround
 from chsr.engine.dsp_math import apply_matrix, apply_matrix_ramped, build_gain_matrix
 from chsr.engine.meters import LevelMeter
@@ -142,7 +143,8 @@ class AudioEngine:
             diagnostics.log("inicio", salida=type(self._output).__name__,
                             dispositivo=repr(getattr(self._output, "device_name", "")),
                             captura=repr(dev.name), canales=self.source_channels,
-                            bloque=self.blocksize)
+                            bloque=self.blocksize, prioridad=priority.priority_name(),
+                            prioridad_ffmpeg=getattr(self._output, "ffmpeg_priority", "-"))
         except Exception as exc:
             self._stream = None
             self._output.stop()
@@ -179,6 +181,7 @@ class AudioEngine:
             old.stop()
 
     def _on_input(self, indata, frames, time_info, status) -> None:
+        priority.boost_current_thread()
         now = time.perf_counter()
         gap = now - self._last_input if self._last_input else 0.0
         self._last_input = now

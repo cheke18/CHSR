@@ -1,8 +1,8 @@
-# CHSR - Audio Control v1.1.1
+# CHSR - Audio Control v1.1.2
 
 **[Español](#español)** · **[English](#english)**
 
-[![Descargar / Download](https://img.shields.io/badge/Descargar%20%2F%20Download-v1.1.1-FA5C5C?style=for-the-badge&logo=itchdotio&logoColor=white)](https://cheke18.itch.io/chsr)
+[![Descargar / Download](https://img.shields.io/badge/Descargar%20%2F%20Download-v1.1.2-FA5C5C?style=for-the-badge&logo=itchdotio&logoColor=white)](https://cheke18.itch.io/chsr)
 
 Blog: [18gametools.blogspot.com](https://18gametools.blogspot.com/) · CHSR: [cheke18.itch.io/chsr](https://cheke18.itch.io/chsr) · Herramientas / Tools: [cheke18.itch.io](https://cheke18.itch.io)
 
@@ -18,8 +18,8 @@ No necesita Equalizer APO. Interfaz en español e inglés (botón **ES / EN**).
 
 Desde [itch.io](https://cheke18.itch.io/chsr), elige una de las dos:
 
-- **`CHSR-AudioControl-Setup-1.1.1.exe`**: instalador (recomendado).
-- **`CHSR-AudioControl_v1.1.1_Win64.zip`**: ZIP con el programa y el script `install.bat`.
+- **`CHSR-AudioControl-Setup-1.1.2.exe`**: instalador (recomendado).
+- **`CHSR-AudioControl_v1.1.2_Win64.zip`**: ZIP con el programa y el script `install.bat`.
 
 ### Requisitos
 
@@ -30,7 +30,7 @@ Desde [itch.io](https://cheke18.itch.io/chsr), elige una de las dos:
 
 ### Instalador
 
-Ejecuta **`CHSR-AudioControl-Setup-1.1.1.exe`**. Se instala solo para tu usuario (no pide permisos de
+Ejecuta **`CHSR-AudioControl-Setup-1.1.2.exe`**. Se instala solo para tu usuario (no pide permisos de
 administrador), crea los accesos directos y ofrece la casilla **Iniciar con Windows** (se abre en la bandeja,
 con el audio activo). Si faltan FFmpeg o VB-Cable, al terminar te propone instalarlos. Para actualizar,
 cierra antes CHSR desde la bandeja (**Salir**). Se desinstala desde «Aplicaciones instaladas».
@@ -43,6 +43,12 @@ cierra antes CHSR desde la bandeja (**Salir**). Se desinstala desde «Aplicacion
    Inicio, y te guía con VB-Cable.
 
 Ni el instalador ni el programa están firmados: Windows SmartScreen puede avisar («Más información» → «Ejecutar de todas formas»).
+
+### Actualizar desde una versión anterior
+
+1. Cierra CHSR desde el icono de la bandeja (**Salir**); cerrar la ventana no basta.
+2. Ejecuta el instalador nuevo (o descomprime el ZIP nuevo y ejecuta `install.bat`).
+3. Tus ajustes y perfiles se conservan.
 
 ### Configuración de Windows
 
@@ -103,16 +109,14 @@ en los 10 segundos siguientes: además de anotarlo, guarda los últimos 15 segun
 carpeta `grabaciones`. Esas grabaciones contienen lo que estuviera sonando en el PC, **solo se crean
 al pulsar el atajo**, no se envían a ningún sitio y se conservan las 10 últimas.
 
-### Novedades de la 1.1.1
+Cada corte del registro lleva el uso de CPU del equipo (`cpu=`), para ver si coincide con momentos de carga alta.
 
-- Ajustes, perfiles, registro y grabaciones se guardan junto al programa, en `datos`.
-- El programa ya no se descomprime en la carpeta temporal de Windows en cada arranque.
+### Novedades de la 1.1.2
 
-### Novedades de la 1.1.0
+- Menos cortes con la CPU al 100 %: el programa, FFmpeg y los hilos de audio tienen más prioridad en Windows.
+- El registro anota el uso de CPU junto a cada corte.
 
-- Menos chasquidos en la salida HDMI: prioridad de audio de Windows y turnos de 10 ms.
-- Registro de diagnóstico y atajo `Ctrl+Alt+M` para anotar chasquidos.
-- Icono nuevo.
+Versiones anteriores: [CHANGELOG.md](CHANGELOG.md).
 
 ### Desde el código fuente
 
@@ -146,6 +150,7 @@ Windows → CABLE Input ─► CABLE Output ─► captura (sounddevice / WASAPI
 ```
 
 Orden de canales: `FL, FR, FC, LFE, BL, BR`. El motor DSP no sabe qué salida está activa.
+
 ### Dónde se guardan los datos
 
 Ajustes, perfiles propios, registro y grabaciones van en la carpeta `datos`, junto a `CHSR-AudioControl.exe`;
@@ -165,8 +170,8 @@ Spanish and English interface (**ES / EN** button).
 
 From [itch.io](https://cheke18.itch.io/chsr), pick one:
 
-- **`CHSR-AudioControl-Setup-1.1.1.exe`**: installer (recommended).
-- **`CHSR-AudioControl_v1.1.1_Win64.zip`**: ZIP with the app and the `install.bat` script.
+- **`CHSR-AudioControl-Setup-1.1.2.exe`**: installer (recommended).
+- **`CHSR-AudioControl_v1.1.2_Win64.zip`**: ZIP with the app and the `install.bat` script.
 
 ### Requirements
 
@@ -177,7 +182,7 @@ From [itch.io](https://cheke18.itch.io/chsr), pick one:
 
 ### Installer
 
-Run **`CHSR-AudioControl-Setup-1.1.1.exe`**. It installs for your user only (no administrator rights), creates
+Run **`CHSR-AudioControl-Setup-1.1.2.exe`**. It installs for your user only (no administrator rights), creates
 the shortcuts and offers a **Start with Windows** checkbox (opens in the tray with audio running). If FFmpeg
 or VB-Cable are missing, it offers to install them at the end. To upgrade, quit CHSR from the tray first.
 Uninstall it from "Installed apps".
@@ -189,6 +194,12 @@ Uninstall it from "Installed apps".
    `%LOCALAPPDATA%\Programs\CHSR-AudioControl`, creates Desktop and Start Menu shortcuts and guides you through VB-Cable.
 
 Neither the installer nor the app is code-signed, so Windows SmartScreen may warn you (“More info” → “Run anyway”).
+
+### Upgrading from an earlier version
+
+1. Quit CHSR from the tray icon (**Quit**); closing the window is not enough.
+2. Run the new installer (or unzip the new download and run `install.bat`).
+3. Your settings and profiles are kept.
 
 ### Windows configuration
 
@@ -249,6 +260,8 @@ besides noting it, the last 15 seconds of audio are saved in the `grabaciones` f
 recordings contain whatever the PC was playing, **are created only when you press the shortcut**,
 are never sent anywhere, and only the last 10 are kept.
 
+Each dropout in the log carries the computer's CPU usage (`cpu=`), so you can tell whether it coincides with heavy load.
+
 ### Where data is stored
 
 Settings, your own profiles, logs and recordings live in the `datos` folder next to `CHSR-AudioControl.exe`,
@@ -256,16 +269,12 @@ and the app creates no temporary folders. The first run copies what earlier vers
 `%APPDATA%\CHSR` and the Windows registry. Uninstalling keeps `datos`. If the app folder is not writable,
 or when running from source, `%APPDATA%\CHSR` is used.
 
-### What's new in 1.1.1
+### What's new in 1.1.2
 
-- Settings, profiles, logs and recordings are stored next to the app, in `datos`.
-- The app no longer unpacks itself into the Windows temp folder on every start.
+- Fewer dropouts at 100% CPU: the app, FFmpeg and the audio threads get a higher Windows priority.
+- The log records CPU usage next to each dropout.
 
-### What's new in 1.1.0
-
-- Fewer crackles on HDMI output: Windows audio priority and 10 ms periods.
-- Diagnostics log and `Ctrl+Alt+M` shortcut to note crackles.
-- New icon.
+Earlier versions: [CHANGELOG.md](CHANGELOG.md).
 
 ### Running from source
 

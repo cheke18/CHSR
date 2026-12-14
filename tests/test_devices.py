@@ -67,7 +67,8 @@ def test_ffmpeg_never_opens_a_console(monkeypatch):
     monkeypatch.setattr(subprocess, "Popen", fake_popen)
     with pytest.raises(OutputError):
         HdmiAc3Output(device="cualquiera").start()
-    assert seen["creationflags"] == getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    no_window = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    assert seen["creationflags"] & no_window == no_window
 
 
 def test_device_selector_saves_choice_and_can_go_back_to_automatic(tmp_path, monkeypatch):

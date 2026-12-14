@@ -20,6 +20,8 @@ from typing import Callable
 import numpy as np
 
 from chsr import diagnostics
+from chsr.engine.priority import raise_thread as _raise_priority
+from chsr.engine.priority import restore_thread as _restore_priority
 from chsr.i18n import error_text, tr
 
 try:
@@ -184,26 +186,6 @@ if comtypes is not None:
         ]
 
     CLSID_MMDeviceEnumerator = GUID("{BCDE0395-E52F-467C-8E3D-C4579291692E}")
-
-
-def _raise_priority() -> int | None:
-    """Registra el hilo actual como «Pro Audio» (MMCSS) para que Windows lo atienda antes.
-    Devuelve el identificador para revertirlo, o None si no se pudo."""
-    try:
-        avrt = ctypes.WinDLL("avrt")
-        register = avrt.AvSetMmThreadCharacteristicsW
-        register.argtypes = [wintypes.LPCWSTR, POINTER(wintypes.DWORD)]
-        register.restype = wintypes.HANDLE
-        return register("Pro Audio", ctypes.byref(wintypes.DWORD(0))) or None
-    except (OSError, AttributeError):
-        return None
-
-
-def _restore_priority(handle: int | None) -> None:
-    if handle:
-        revert = ctypes.WinDLL("avrt").AvRevertMmThreadCharacteristics
-        revert.argtypes = [wintypes.HANDLE]
-        revert(handle)
 
 
 def _require_comtypes() -> None:

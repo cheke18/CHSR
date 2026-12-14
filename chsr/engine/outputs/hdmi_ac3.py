@@ -34,6 +34,7 @@ import numpy as np
 from chsr import diagnostics
 from chsr.i18n import error_text, tr
 from chsr.config import AC3_BITRATE, DEFAULT_HDMI_DEVICE, NUM_CHANNELS, SAMPLE_RATE
+from chsr.engine import priority
 from chsr.engine.drift import DriftCorrector, stretch_block
 from chsr.engine.outputs.base import AudioOutputBackend, OutputError, OutputStats
 from chsr.engine.ring_buffer import FrameRingBuffer
@@ -54,6 +55,9 @@ WARMUP_S = 0.5
 INPUT_PACKET_BYTES = 12288
 # Cada cuánto se anota un resumen en el registro de diagnóstico.
 SUMMARY_S = 60.0
+# ffmpeg sin ventana y en prioridad alta: usa muy poca CPU, pero no puede esperar turno.
+FFMPEG_FLAGS = (getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                | getattr(subprocess, "HIGH_PRIORITY_CLASS", 0))
 
 
 def find_ffmpeg(explicit: str | Path | None = None) -> str:
@@ -213,6 +217,9 @@ class HdmiAc3Output(AudioOutputBackend):
         self._underrun_base = 0
         self.drift = DriftCorrector(SAMPLE_RATE)
         self._reset_drift()
+        self._cpu_meter = priority.CpuMeter()
+        self._cpu = self._cpu_max = 0
+        self._cpu_at = 0.0
         self._proc: subprocess.Popen | None = None
         self._sink: _PcmSink | _Iec61937Sink | None = None
         self._threads: list[threading.Thread] = []
@@ -222,6 +229,11 @@ class HdmiAc3Output(AudioOutputBackend):
     @property
     def is_running(self) -> bool:
         return self._proc is not None and self._proc.poll() is None
+
+    @property
+    def ffmpeg_priority(self) -> str:
+        handle = getattr(self._proc, "_handle", None)
+        return priority.priority_name(int(handle)) if handle else "?"
 
     @property
     def latency_ms(self) -> float:
@@ -261,7 +273,7 @@ class HdmiAc3Output(AudioOutputBackend):
         self._sink = sink_cls(self.device_name, self._pull)
         self._sink.start()  # falla aquí (formato no soportado, en uso…) antes de lanzar ffmpeg
 
-        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+        flags = FFMPEG_FLAGS
         try:
             self._proc = subprocess.Popen(
                 build_ffmpeg_command(ffmpeg, SAMPLE_RATE, self.bit_rate),
@@ -330,7 +342,19 @@ class HdmiAc3Output(AudioOutputBackend):
             "en_ffmpeg": self._fed_frames - self._out_frames,
             "en_espera": self._in_q.qsize(),
             "correccion": self.drift.rate,
+            "cpu": self._cpu,
         }
+
+    def _sample_cpu(self) -> None:
+        """Uso de CPU del último segundo, para relacionarlo con los cortes en el registro."""
+        now = time.monotonic()
+        if now - self._cpu_at < 1.0:
+            return
+        self._cpu_at = now
+        value = self._cpu_meter.sample()
+        if value is not None:
+            self._cpu = value
+            self._cpu_max = max(self._cpu_max, value)
 
     def _log_pull(self, frames: int) -> None:
         """Anota si el HDMI pidió tarde (el dispositivo se quedó sin datos nuevos),
@@ -350,7 +374,9 @@ class HdmiAc3Output(AudioOutputBackend):
             self._summary_at = now + SUMMARY_S
             worst, late = self.gaps.report()
             diagnostics.log("resumen", peor_hdmi_ms=worst, tardios_15s=late, descartes=self.stats.dropped_frames, cortes=self.stats.underruns,
-                            ajuste_reloj=self.stats.drift_samples, **self._snapshot())
+                            ajuste_reloj=self.stats.drift_samples, cpu_max=self._cpu_max,
+                            **self._snapshot())
+            self._cpu_max = 0
 
     def _pull(self, out: np.ndarray) -> int:
         """Llamado por el renderizador HDMI: entrega ráfagas o ceros (pausa)."""
@@ -361,6 +387,7 @@ class HdmiAc3Output(AudioOutputBackend):
             self._underrun_base = self.ring.underruns
         self.stats.underruns = self.ring.underruns - self._underrun_base
         self.stats.buffered_frames = self.ring.available
+        self._sample_cpu()
         self._log_pull(len(out))
         self._last_pull = (time.perf_counter(), len(out))
         err = getattr(self._sink, "runtime_error", None)
@@ -377,6 +404,7 @@ class HdmiAc3Output(AudioOutputBackend):
 
     def _feeder(self) -> None:
         proc = self._proc
+        priority.raise_thread()   # Windows lo revierte al terminar el hilo
         try:
             proc.stdin.write(wav_stream_header())
         except OSError as exc:
@@ -397,6 +425,7 @@ class HdmiAc3Output(AudioOutputBackend):
 
     def _reader(self) -> None:
         proc = self._proc
+        priority.raise_thread()
         assembler = SpdifByteAssembler()
         while not self._stop.is_set():
             try:

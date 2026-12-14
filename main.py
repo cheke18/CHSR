@@ -55,7 +55,10 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
 
     from chsr import storage
+    from chsr.engine import priority
     storage.migrate_if_needed()   # antes de leer ajustes o abrir el registro
+    if not (args.list_devices or args.list_presets or args.probe_hdmi):
+        priority.raise_process()  # el audio no debe esperar turno con la CPU al 100 %
 
     if not (args.cli or args.list_devices or args.list_presets or args.probe_hdmi):
         from chsr.ui.app import run_gui

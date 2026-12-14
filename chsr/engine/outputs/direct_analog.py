@@ -8,6 +8,7 @@ import numpy as np
 
 from chsr import diagnostics
 from chsr.config import DEFAULT_ANALOG_DEVICE, DEFAULT_BLOCKSIZE, NUM_CHANNELS, SAMPLE_RATE
+from chsr.engine import priority
 from chsr.engine.dsp_math import downmix_stereo
 from chsr.engine.outputs.base import AudioOutputBackend, OutputError
 from chsr.engine.ring_buffer import FrameRingBuffer
@@ -96,6 +97,7 @@ class DirectAnalogOutput(AudioOutputBackend):
             self.ring.write(block)
 
     def _on_output(self, outdata, frames, time_info, status) -> None:
+        priority.boost_current_thread()
         if outdata.shape[1] == NUM_CHANNELS:
             self.ring.read_into(outdata)
         else:
