@@ -1,4 +1,4 @@
-"""Presets de usuario (%APPDATA%\\CHSR\\presets) + presets incluidos de fábrica."""
+"""Presets de usuario (carpeta presets de los datos, ver chsr/config.py) + presets incluidos de fábrica."""
 
 from __future__ import annotations
 

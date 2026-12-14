@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import sys
 from enum import Enum
 from pathlib import Path
 
@@ -68,6 +69,24 @@ DEFAULT_HDMI_DEVICE: str = ""                  # vacío = detectar automáticame
 AC3_BITRATE: str = "640k"
 
 # Datos de usuario
-APP_DATA_DIR: Path = Path(os.environ.get("APPDATA", str(Path.home()))) / "CHSR"
+# El programa compilado guarda todo en «datos», junto al .exe (ver chsr/storage.py).
+LEGACY_DATA_DIR: Path = Path(os.environ.get("APPDATA", str(Path.home()))) / "CHSR"
+
+
+def _data_dir() -> Path:
+    if getattr(sys, "frozen", False):
+        local = Path(sys.executable).resolve().parent / "datos"
+        try:
+            local.mkdir(exist_ok=True)
+            probe = local / ".escritura"
+            probe.write_text("", encoding="utf-8")
+            probe.unlink()
+            return local
+        except OSError:
+            pass   # carpeta protegida (p. ej. Archivos de programa)
+    return LEGACY_DATA_DIR
+
+
+APP_DATA_DIR: Path = _data_dir()
 USER_PRESETS_DIR: Path = APP_DATA_DIR / "presets"
 DEFAULT_PRESETS_DIR: Path = Path(__file__).parent / "presets" / "defaults"

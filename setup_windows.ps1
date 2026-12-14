@@ -1,4 +1,4 @@
-﻿# CHSR - Audio Control v1.1.0: instalación automática / automatic setup
+﻿# CHSR - Audio Control v1.1.1: instalación automática / automatic setup
 # Uso / usage:  install.bat      (o / or:  setup_windows.ps1 [-DryRun])
 param([switch]$DryRun)
 
@@ -37,7 +37,7 @@ if ((Get-Command ffmpeg -ErrorAction SilentlyContinue) -or (Test-Path $links)) {
 
 # ---------------------------------------------------------------- 2. Programa y accesos directos
 Say "`n== 2/3  Programa y accesos directos" "`n== 2/3  Application and shortcuts" 'Cyan'
-$exe = @("$PSScriptRoot\$AppName.exe", "$PSScriptRoot\dist\$AppName.exe") |
+$exe = @("$PSScriptRoot\$AppName.exe", "$PSScriptRoot\dist\$AppName\$AppName.exe") |
     Where-Object { Test-Path $_ } | Select-Object -First 1
 $arguments = ''
 
@@ -53,7 +53,10 @@ if ($exe) {
             Read-Host | Out-Null
         }
         New-Item -ItemType Directory -Force $folder | Out-Null
+        $libraries = Join-Path $folder '_internal'
+        if (Test-Path $libraries) { Remove-Item $libraries -Recurse -Force }
         Copy-Item $exe $target -Force
+        Copy-Item (Join-Path (Split-Path $exe) '_internal') $folder -Recurse -Force
         if (Test-Path "$PSScriptRoot\LICENSE") { Copy-Item "$PSScriptRoot\LICENSE" $folder -Force }
         Say "Instalado en $folder" "Installed to $folder" 'Green'
     }

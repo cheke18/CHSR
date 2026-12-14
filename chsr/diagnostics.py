@@ -3,7 +3,8 @@
 `log()` se llama desde los hilos de audio: solo guarda el evento en memoria. Un hilo
 aparte lo escribe en disco cada segundo. Sin `start()` no hace nada (pruebas, etc.).
 
-Archivo: %APPDATA%\\CHSR\\logs\\diagnostico.log (al pasar de 5 MB se guarda como .1.log).
+Archivo: datos\\logs\\diagnostico.log junto al programa (desde el código fuente, en
+%APPDATA%\\CHSR). Al pasar de 5 MB se guarda como .1.log.
 """
 
 from __future__ import annotations

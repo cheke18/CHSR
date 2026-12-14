@@ -10,7 +10,7 @@
   #define AppId "B7D4C2A1-6E5F-4C3B-9A1D-2F8E7C5B4A90"
 #endif
 #define AppTitle "CHSR - Audio Control"
-#define AppVersion "1.1.0"
+#define AppVersion "1.1.1"
 #define ExeName AppName + ".exe"
 ; Debe coincidir con chsr/ui/autostart.py: así la casilla «Iniciar con Windows»
 ; del programa y la del instalador hablan de la misma entrada del registro.
@@ -64,8 +64,13 @@ Name: "autostart"; Description: "{cm:AutostartTask}"; GroupDescription: "{cm:Sta
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Files]
-Source: "..\dist\CHSR-AudioControl.exe"; DestDir: "{app}"; DestName: "{#ExeName}"; Flags: ignoreversion
+Source: "..\dist\CHSR-AudioControl\CHSR-AudioControl.exe"; DestDir: "{app}"; DestName: "{#ExeName}"; Flags: ignoreversion
+Source: "..\dist\CHSR-AudioControl\_internal\*"; DestDir: "{app}\_internal"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
+
+[InstallDelete]
+; Al actualizar se quitan las librerías de la versión anterior (los datos no se tocan).
+Type: filesandordirs; Name: "{app}\_internal"
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#ExeName}"; Comment: "{#AppTitle}"

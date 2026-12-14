@@ -23,7 +23,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from chsr import __version__, diagnostics, i18n, recording
+from chsr import __version__, diagnostics, i18n, recording, storage
 from chsr.config import APP_TITLE, CHANNEL_SHORT, Channel
 from chsr.i18n import (
     LANGUAGES,
@@ -67,7 +67,7 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.ctrl = controller
         self.presets = presets or PresetManager()
-        self.settings = settings or QSettings("CHSR", "CHSR")
+        self.settings = settings or storage.open_settings()
         # el idioma se fija antes de crear los widgets
         set_language(str(self.settings.value("language", "") or i18n.system_language()))
         self._status: tuple[str, str] = ("stopped", tr("Detenido"))

@@ -54,6 +54,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--autostart", action="store_true", help="Interfaz: iniciar el audio al abrir")
     args = p.parse_args(argv)
 
+    from chsr import storage
+    storage.migrate_if_needed()   # antes de leer ajustes o abrir el registro
+
     if not (args.cli or args.list_devices or args.list_presets or args.probe_hdmi):
         from chsr.ui.app import run_gui
         from chsr.ui.controller import EngineController

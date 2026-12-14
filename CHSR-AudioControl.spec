@@ -1,5 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
-# Un solo ejecutable sin consola:  pyinstaller --noconfirm --clean CHSR-AudioControl.spec
+# Carpeta con el .exe (sin consola) y sus librerías en _internal: así no se descomprime
+# nada en la carpeta temporal de Windows al abrirlo.
+# pyinstaller --noconfirm --clean CHSR-AudioControl.spec
 
 a = Analysis(
     ['main.py'],
@@ -10,12 +12,12 @@ pyz = PYZ(a.pure)
 exe = EXE(
     pyz,
     a.scripts,
-    a.binaries,
-    a.datas,
     [],
+    exclude_binaries=True,
     name='CHSR-AudioControl',
     console=False,          # --noconsole: nunca abre una ventana de CMD
     upx=False,
     icon='assets/chsr.ico',
     version='version_info.txt',
 )
+COLLECT(exe, a.binaries, a.datas, name='CHSR-AudioControl', upx=False)
