@@ -2,7 +2,7 @@
 
 **[Español](#español)** · **[English](#english)**
 
-[![Descargar / Download](https://img.shields.io/badge/Descargar%20%2F%20Download-CHSR--AudioControl__v1.1.0__Win64.zip-FA5C5C?style=for-the-badge&logo=itchdotio&logoColor=white)](https://cheke18.itch.io/chsr)
+[![Descargar / Download](https://img.shields.io/badge/Descargar%20%2F%20Download-v1.1.0-FA5C5C?style=for-the-badge&logo=itchdotio&logoColor=white)](https://cheke18.itch.io/chsr)
 
 Blog: [18gametools.blogspot.com](https://18gametools.blogspot.com/) · CHSR: [cheke18.itch.io/chsr](https://cheke18.itch.io/chsr) · Herramientas / Tools: [cheke18.itch.io](https://cheke18.itch.io)
 
@@ -16,7 +16,10 @@ No necesita Equalizer APO. Interfaz en español e inglés (botón **ES / EN**).
 
 ### Descarga
 
-Descarga **`CHSR-AudioControl_v1.1.0_Win64.zip`** desde [itch.io](https://cheke18.itch.io/chsr).
+Desde [itch.io](https://cheke18.itch.io/chsr), elige una de las dos:
+
+- **`CHSR-AudioControl-Setup-1.1.0.exe`**: instalador (recomendado).
+- **`CHSR-AudioControl_v1.1.0_Win64.zip`**: ZIP con el programa y el script `install.bat`.
 
 ### Requisitos
 
@@ -25,14 +28,21 @@ Descarga **`CHSR-AudioControl_v1.1.0_Win64.zip`** desde [itch.io](https://cheke1
 - [FFmpeg](https://ffmpeg.org/) para la salida Dolby Digital (`winget install Gyan.FFmpeg`; no se incluye).
 - Una salida: HDMI o digital que acepte Dolby Digital, o la tarjeta de sonido analógica.
 
-### Instalación automática
+### Instalador
+
+Ejecuta **`CHSR-AudioControl-Setup-1.1.0.exe`**. Se instala solo para tu usuario (no pide permisos de
+administrador), crea los accesos directos y ofrece la casilla **Iniciar con Windows** (se abre en la bandeja,
+con el audio activo). Si faltan FFmpeg o VB-Cable, al terminar te propone instalarlos. Para actualizar,
+cierra antes CHSR desde la bandeja (**Salir**). Se desinstala desde «Aplicaciones instaladas».
+
+### Instalación desde el ZIP
 
 1. Descomprime el ZIP.
 2. Ejecuta `install.bat`. Instala FFmpeg con winget, copia el programa a
    `%LOCALAPPDATA%\Programs\CHSR-AudioControl`, crea accesos directos en el escritorio y el menú
    Inicio, y te guía con VB-Cable.
 
-El ejecutable no está firmado: Windows SmartScreen puede avisar («Más información» → «Ejecutar de todas formas»).
+Ni el instalador ni el programa están firmados: Windows SmartScreen puede avisar («Más información» → «Ejecutar de todas formas»).
 
 ### Configuración de Windows
 
@@ -116,7 +126,7 @@ cd CHSR; python -m venv .venv; .\.venv\Scripts\pip install -r requirements.txt
 ```
 
 También puedes ejecutar `install.bat` dentro del repositorio. Pruebas: `.\.venv\Scripts\python -m pytest`.
-Ejecutable: `.\build.ps1` genera `dist\CHSR-AudioControl.exe`.
+Ejecutable: `.\build.ps1` genera `dist\CHSR-AudioControl.exe`. Después, `.\build_installer.ps1` genera el instalador (requiere [Inno Setup 6](https://jrsoftware.org/isinfo.php)).
 
 ### Arquitectura
 
@@ -143,7 +153,10 @@ Spanish and English interface (**ES / EN** button).
 
 ### Download
 
-Get **`CHSR-AudioControl_v1.1.0_Win64.zip`** from [itch.io](https://cheke18.itch.io/chsr).
+From [itch.io](https://cheke18.itch.io/chsr), pick one:
+
+- **`CHSR-AudioControl-Setup-1.1.0.exe`**: installer (recommended).
+- **`CHSR-AudioControl_v1.1.0_Win64.zip`**: ZIP with the app and the `install.bat` script.
 
 ### Requirements
 
@@ -152,13 +165,20 @@ Get **`CHSR-AudioControl_v1.1.0_Win64.zip`** from [itch.io](https://cheke18.itch
 - [FFmpeg](https://ffmpeg.org/) for Dolby Digital output (`winget install Gyan.FFmpeg`; not included).
 - An output: HDMI or digital that accepts Dolby Digital, or your analog sound card.
 
-### Automatic setup
+### Installer
+
+Run **`CHSR-AudioControl-Setup-1.1.0.exe`**. It installs for your user only (no administrator rights), creates
+the shortcuts and offers a **Start with Windows** checkbox (opens in the tray with audio running). If FFmpeg
+or VB-Cable are missing, it offers to install them at the end. To upgrade, quit CHSR from the tray first.
+Uninstall it from "Installed apps".
+
+### Setup from the ZIP
 
 1. Unzip the download.
 2. Run `install.bat`. It installs FFmpeg with winget, copies the app to
    `%LOCALAPPDATA%\Programs\CHSR-AudioControl`, creates Desktop and Start Menu shortcuts and guides you through VB-Cable.
 
-The executable is not code-signed, so Windows SmartScreen may warn you (“More info” → “Run anyway”).
+Neither the installer nor the app is code-signed, so Windows SmartScreen may warn you (“More info” → “Run anyway”).
 
 ### Windows configuration
 
@@ -229,7 +249,7 @@ are never sent anywhere, and only the last 10 are kept.
 
 Requires Python 3.11 or newer (tested with 3.12). Clone the repository, create a virtual environment, install
 `requirements.txt` and run `python main.py` (see the commands in the Spanish section), or run `install.bat`
-from the repository folder. `build.ps1` builds `dist\CHSR-AudioControl.exe`; tests run with `python -m pytest`.
+from the repository folder. `build.ps1` builds `dist\CHSR-AudioControl.exe` and then `build_installer.ps1` builds the installer (needs Inno Setup 6); tests run with `python -m pytest`.
 
 ---
 

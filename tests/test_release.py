@@ -58,3 +58,13 @@ def test_start_with_windows_writes_and_removes_the_entry(monkeypatch):
     finally:
         winreg.DeleteKey(winreg.HKEY_CURRENT_USER, test_key)
         winreg.DeleteKey(winreg.HKEY_CURRENT_USER, r"Software\CHSR-pruebas")
+
+
+def test_installer_matches_the_program():
+    from chsr.ui import autostart
+
+    script = (ROOT / "installer" / "CHSR-AudioControl.iss").read_text(encoding="utf-8-sig")
+    assert f'#define AppVersion "{__version__}"' in script
+    assert f'#define AppName "{autostart.VALUE_NAME}"' in script
+    assert f'#define RunArguments "{autostart.ARGUMENTS}"' in script
+    assert f'#define RunKey "{autostart.RUN_KEY}"' in script
