@@ -4,6 +4,10 @@
 
 ## Español
 
+### 1.1.3 — 2026-12-24
+- CHPLAYER puede ajustar las bocinas, ver sus niveles y cambiar de perfil sin salir de la película. La conexión es
+  local y solo para tu usuario de Windows; si no usas CHPLAYER, no cambia nada.
+
 ### 1.1.2 — 2026-12-14
 - Menos cortes con la CPU al 100 %: el programa, FFmpeg y los hilos de audio tienen más prioridad en Windows.
 - El registro de diagnóstico anota el uso de CPU junto a cada corte, y la prioridad al iniciar el audio.
@@ -25,6 +29,10 @@
   salida Dolby Digital por HDMI o analógica directa, en español e inglés.
 
 ## English
+
+### 1.1.3 — 2026-12-24
+- CHPLAYER can adjust the speakers, show their levels and switch profiles without leaving the movie. The connection is
+  local and limited to your Windows user; if you don't use CHPLAYER, nothing changes.
 
 ### 1.1.2 — 2026-12-14
 - Fewer dropouts at 100% CPU: the app, FFmpeg and the audio threads get a higher Windows priority.

@@ -1,8 +1,8 @@
-# CHSR - Audio Control v1.1.2
+# CHSR - Audio Control v1.1.3
 
 **[Español](#español)** · **[English](#english)**
 
-[![Descargar / Download](https://img.shields.io/badge/Descargar%20%2F%20Download-v1.1.2-FA5C5C?style=for-the-badge&logo=itchdotio&logoColor=white)](https://cheke18.itch.io/chsr)
+[![Descargar / Download](https://img.shields.io/badge/Descargar%20%2F%20Download-v1.1.3-FA5C5C?style=for-the-badge&logo=itchdotio&logoColor=white)](https://cheke18.itch.io/chsr)
 
 Blog: [18gametools.blogspot.com](https://18gametools.blogspot.com/) · CHSR: [cheke18.itch.io/chsr](https://cheke18.itch.io/chsr) · Herramientas / Tools: [cheke18.itch.io](https://cheke18.itch.io)
 
@@ -19,7 +19,7 @@ No necesita Equalizer APO. Interfaz en español e inglés (botón **ES / EN**).
 Desde [itch.io](https://cheke18.itch.io/chsr), elige una de las dos:
 
 - **`CHSR-AudioControl-Setup-1.1.2.exe`**: instalador (recomendado).
-- **`CHSR-AudioControl_v1.1.2_Win64.zip`**: ZIP con el programa y el script `install.bat`.
+- **`CHSR-AudioControl_v1.1.3_Win64.zip`**: ZIP con el programa y el script `install.bat`.
 
 ### Requisitos
 
@@ -111,6 +111,12 @@ al pulsar el atajo**, no se envían a ningún sitio y se conservan las 10 últim
 
 Cada corte del registro lleva el uso de CPU del equipo (`cpu=`), para ver si coincide con momentos de carga alta.
 
+### Novedades de la 1.1.3
+
+- [CHPLAYER](https://github.com/cheke18/CHPLAYER) puede ajustar las bocinas, ver sus niveles y cambiar de perfil sin salir de la película. La conexión es
+  local y solo para tu usuario de Windows; si no usas CHPLAYER, no cambia nada.
+- Por ahora está solo en el ZIP; el instalador sigue siendo el de la 1.1.2.
+
 ### Novedades de la 1.1.2
 
 - Menos cortes con la CPU al 100 %: el programa, FFmpeg y los hilos de audio tienen más prioridad en Windows.
@@ -171,7 +177,7 @@ Spanish and English interface (**ES / EN** button).
 From [itch.io](https://cheke18.itch.io/chsr), pick one:
 
 - **`CHSR-AudioControl-Setup-1.1.2.exe`**: installer (recommended).
-- **`CHSR-AudioControl_v1.1.2_Win64.zip`**: ZIP with the app and the `install.bat` script.
+- **`CHSR-AudioControl_v1.1.3_Win64.zip`**: ZIP with the app and the `install.bat` script.
 
 ### Requirements
 
@@ -268,6 +274,12 @@ Settings, your own profiles, logs and recordings live in the `datos` folder next
 and the app creates no temporary folders. The first run copies what earlier versions left in
 `%APPDATA%\CHSR` and the Windows registry. Uninstalling keeps `datos`. If the app folder is not writable,
 or when running from source, `%APPDATA%\CHSR` is used.
+
+### What's new in 1.1.3
+
+- [CHPLAYER](https://github.com/cheke18/CHPLAYER) can adjust the speakers, show their levels and switch profiles without leaving the movie. The connection is
+  local and limited to your Windows user; if you don't use CHPLAYER, nothing changes.
+- For now it is only in the ZIP; the installer is still 1.1.2.
 
 ### What's new in 1.1.2
 
