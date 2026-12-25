@@ -337,6 +337,10 @@ class MainWindow(QMainWindow):
         self.ctrl.mixer[channel].mute = not self.ctrl.mixer[channel].mute
         self._mixer_changed()
 
+    def toggle_master_mute(self) -> None:
+        self.ctrl.mixer.master_mute = not self.ctrl.mixer.master_mute
+        self._mixer_changed()
+
     def nudge_master(self, delta_db: float) -> None:
         self.ctrl.mixer.set_master(self._clamp_db(self.ctrl.mixer.master_db + delta_db))
         self._mixer_changed()
@@ -391,8 +395,7 @@ class MainWindow(QMainWindow):
         self.refresh_source_channels()
         if mute:
             if channel is None:
-                mixer.master_mute = not mixer.master_mute
-                self._mixer_changed()
+                self.toggle_master_mute()
                 muted = mixer.master_mute
             else:
                 self.toggle_channel_mute(channel)

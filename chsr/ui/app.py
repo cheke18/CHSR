@@ -11,6 +11,7 @@ from chsr import __version__, diagnostics
 from chsr.ui.controller import MODE_NAMES, EngineController
 from chsr.ui.hotkeys import GlobalHotkeys
 from chsr.ui.main_window import MainWindow
+from chsr.ui.remote import RemoteControl
 from chsr.ui.theme import apply_theme
 
 INSTANCE_KEY = "CHSR-single-instance"
@@ -55,6 +56,8 @@ def run_gui(controller: EngineController | None = None, start_hidden: bool = Fal
     server = QLocalServer(app)
     server.listen(INSTANCE_KEY)
     server.newConnection.connect(lambda: (server.nextPendingConnection(), window.show_normal()))
+
+    window.remote = RemoteControl(window)  # control desde otros programas (CHPLAYER)
 
     hotkeys = GlobalHotkeys()
     window.attach_hotkeys(hotkeys)  # registra los atajos guardados
