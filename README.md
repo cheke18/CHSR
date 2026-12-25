@@ -19,7 +19,7 @@ No necesita Equalizer APO. Interfaz en español e inglés (botón **ES / EN**).
 Desde [itch.io](https://cheke18.itch.io/chsr), elige una de las dos:
 
 - **`CHSR-AudioControl-Setup-1.1.3.exe`**: instalador (recomendado).
-- **`CHSR-AudioControl_v1.1.3_Win64.zip`**: ZIP con el programa y el script `install.bat`.
+- **`CHSR-AudioControl_v1.1.3_Win64.zip`**: ZIP con ese mismo instalador, el programa sin instalar y el script `install.bat`.
 
 ### Requisitos
 
@@ -37,8 +37,8 @@ cierra antes CHSR desde la bandeja (**Salir**). Se desinstala desde «Aplicacion
 
 ### Instalación desde el ZIP
 
-1. Descomprime el ZIP (el `.exe` necesita la carpeta `_internal` que va a su lado).
-2. Ejecuta `install.bat`. Instala FFmpeg con winget, copia el programa a
+1. Descomprime el ZIP entero (`CHSR-AudioControl.exe` necesita la carpeta `_internal` que va a su lado).
+2. Ejecuta **`CHSR-AudioControl-Setup-1.1.3.exe`** (recomendado) o, si lo prefieres, `install.bat`. Este último instala FFmpeg con winget, copia el programa a
    `%LOCALAPPDATA%\Programs\CHSR-AudioControl`, crea accesos directos en el escritorio y el menú
    Inicio, y te guía con VB-Cable.
 
@@ -176,7 +176,7 @@ Spanish and English interface (**ES / EN** button).
 From [itch.io](https://cheke18.itch.io/chsr), pick one:
 
 - **`CHSR-AudioControl-Setup-1.1.3.exe`**: installer (recommended).
-- **`CHSR-AudioControl_v1.1.3_Win64.zip`**: ZIP with the app and the `install.bat` script.
+- **`CHSR-AudioControl_v1.1.3_Win64.zip`**: ZIP with that same installer, the app itself and the `install.bat` script.
 
 ### Requirements
 
@@ -194,8 +194,8 @@ Uninstall it from "Installed apps".
 
 ### Setup from the ZIP
 
-1. Unzip the download (the `.exe` needs the `_internal` folder next to it).
-2. Run `install.bat`. It installs FFmpeg with winget, copies the app to
+1. Unzip the whole download (`CHSR-AudioControl.exe` needs the `_internal` folder next to it).
+2. Run **`CHSR-AudioControl-Setup-1.1.3.exe`** (recommended) or, if you prefer, `install.bat`. The latter installs FFmpeg with winget, copies the app to
    `%LOCALAPPDATA%\Programs\CHSR-AudioControl`, creates Desktop and Start Menu shortcuts and guides you through VB-Cable.
 
 Neither the installer nor the app is code-signed, so Windows SmartScreen may warn you (“More info” → “Run anyway”).
