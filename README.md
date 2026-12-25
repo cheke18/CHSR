@@ -18,7 +18,7 @@ No necesita Equalizer APO. Interfaz en español e inglés (botón **ES / EN**).
 
 Desde [itch.io](https://cheke18.itch.io/chsr), elige una de las dos:
 
-- **`CHSR-AudioControl-Setup-1.1.2.exe`**: instalador (recomendado).
+- **`CHSR-AudioControl-Setup-1.1.3.exe`**: instalador (recomendado).
 - **`CHSR-AudioControl_v1.1.3_Win64.zip`**: ZIP con el programa y el script `install.bat`.
 
 ### Requisitos
@@ -30,7 +30,7 @@ Desde [itch.io](https://cheke18.itch.io/chsr), elige una de las dos:
 
 ### Instalador
 
-Ejecuta **`CHSR-AudioControl-Setup-1.1.2.exe`**. Se instala solo para tu usuario (no pide permisos de
+Ejecuta **`CHSR-AudioControl-Setup-1.1.3.exe`**. Se instala solo para tu usuario (no pide permisos de
 administrador), crea los accesos directos y ofrece la casilla **Iniciar con Windows** (se abre en la bandeja,
 con el audio activo). Si faltan FFmpeg o VB-Cable, al terminar te propone instalarlos. Para actualizar,
 cierra antes CHSR desde la bandeja (**Salir**). Se desinstala desde «Aplicaciones instaladas».
@@ -115,7 +115,6 @@ Cada corte del registro lleva el uso de CPU del equipo (`cpu=`), para ver si coi
 
 - [CHPLAYER](https://github.com/cheke18/CHPLAYER) puede ajustar las bocinas, ver sus niveles y cambiar de perfil sin salir de la película. La conexión es
   local y solo para tu usuario de Windows; si no usas CHPLAYER, no cambia nada.
-- Por ahora está solo en el ZIP; el instalador sigue siendo el de la 1.1.2.
 
 ### Novedades de la 1.1.2
 
@@ -176,7 +175,7 @@ Spanish and English interface (**ES / EN** button).
 
 From [itch.io](https://cheke18.itch.io/chsr), pick one:
 
-- **`CHSR-AudioControl-Setup-1.1.2.exe`**: installer (recommended).
+- **`CHSR-AudioControl-Setup-1.1.3.exe`**: installer (recommended).
 - **`CHSR-AudioControl_v1.1.3_Win64.zip`**: ZIP with the app and the `install.bat` script.
 
 ### Requirements
@@ -188,7 +187,7 @@ From [itch.io](https://cheke18.itch.io/chsr), pick one:
 
 ### Installer
 
-Run **`CHSR-AudioControl-Setup-1.1.2.exe`**. It installs for your user only (no administrator rights), creates
+Run **`CHSR-AudioControl-Setup-1.1.3.exe`**. It installs for your user only (no administrator rights), creates
 the shortcuts and offers a **Start with Windows** checkbox (opens in the tray with audio running). If FFmpeg
 or VB-Cable are missing, it offers to install them at the end. To upgrade, quit CHSR from the tray first.
 Uninstall it from "Installed apps".
@@ -279,7 +278,6 @@ or when running from source, `%APPDATA%\CHSR` is used.
 
 - [CHPLAYER](https://github.com/cheke18/CHPLAYER) can adjust the speakers, show their levels and switch profiles without leaving the movie. The connection is
   local and limited to your Windows user; if you don't use CHPLAYER, nothing changes.
-- For now it is only in the ZIP; the installer is still 1.1.2.
 
 ### What's new in 1.1.2
 
